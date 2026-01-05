@@ -1,0 +1,689 @@
+{% extends "index.html" %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <!-- 右侧电影列表区域 -->
+    <div class="col-md-12">
+      <div class="row" id="movies-container">
+        <!-- 电影将通过JavaScript动态加载 -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 添加电影的模态框 -->
+<div class="modal fade" id="addMovieModal" tabindex="-1" aria-labelledby="addMovieModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addMovieModalLabel">添加电影</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{{ url_for('movies.add_movie') }}" id="addMovieForm" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="title" class="form-label">电影名</label>
+            <input type="text" class="form-control" id="title" name="title" placeholder="请在此处填写影片名称" required>
+          </div>
+          <div class="mb-3">
+            <label for="director" class="form-label">导演</label>
+            <input type="text" class="form-control" id="director" name="director" required>
+          </div>
+          <div class="mb-3">
+            <label for="start_time" class="form-label">观影时间</label>
+            <input type="date" class="form-control" id="start_time" name="start_time" required>
+          </div>
+          <div class="mb-3">
+            <label for="cover" class="form-label">电影封面</label>
+            <input type="file" class="form-control" id="cover" name="cover" accept="image/*">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">添加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 修改电影信息的模态框 -->
+<div class="modal fade" id="editMovieModal" tabindex="-1" aria-labelledby="editMovieModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editMovieModalLabel">修改电影信息</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="editMovieForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" id="editMovieId">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="editdirector" class="form-label">导演</label>
+            <input type="text" class="form-control" id="editdirector" name="director" required>
+          </div>
+          <div class="mb-3">
+            <label for="editStartTime" class="form-label">观影时间</label>
+            <input type="date" class="form-control" id="editStartTime" name="start_time" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 修改阅读状态的模态框 -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1" aria-labelledby="updateStatusModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <!-- 修改后 -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateStatusModalLabel">评分评价</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="movieId">
+
+        <hr>
+        <div class="mb-3">
+          <label class="form-label">评分</label>
+          <div class="rating">
+            <span class="star" data-value="1"><i class="bi bi-star"></i></span>
+            <span class="star" data-value="2"><i class="bi bi-star"></i></span>
+            <span class="star" data-value="3"><i class="bi bi-star"></i></span>
+            <span class="star" data-value="4"><i class="bi bi-star"></i></span>
+            <span class="star" data-value="5"><i class="bi bi-star"></i></span>
+            <input type="hidden" id="ratingValue" value="0">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="comment" class="form-label">短评</label>
+          <textarea class="form-control" id="comment" rows="3" placeholder="分享你的观影感受..."></textarea>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" id="saveStatusBtn">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 读书笔记模态框 -->
+<div class="modal fade" id="notesModal" tabindex="-1" aria-labelledby="notesModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="notesModalLabel">观影体会</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="notesMovieId">
+        <div class="mb-3">
+          <label for="movieNotes" class="form-label">观影体会</label>
+          <textarea class="form-control" id="movieNotes" rows="10" placeholder="记录你的观影感受..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" id="saveNotesBtn">保存笔记</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 整体布局调整 */
+  .container-fluid {
+    max-width: 1400px;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  /* 三点菜单核心样式 - 移到全局范围（重要） */
+  .dropdown button {
+    transition: opacity 0.3s ease;
+    z-index: 11;
+    /* 确保在封面上方 */
+    position: relative;
+  }
+
+  .card:hover .dropdown button {
+    opacity: 1 !important;
+  }
+
+  .card {
+    position: relative;
+    overflow: visible;
+    /* 允许下拉菜单超出卡片 */
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: 32px;
+    z-index: 1000;
+  }
+
+  /* 封面图片层级控制 */
+  .card-img-top {
+    position: relative;
+    z-index: 10;
+    /* 低于按钮层级 */
+  }
+
+  /* 找到.rating相关样式，替换为 */
+  .rating {
+    color: #ffc107;
+    /* 黄色星星 */
+  }
+
+  .rating .star {
+    cursor: pointer;
+    display: inline-block;
+    margin-right: 2px;
+  }
+
+  .rating .star.active {
+    color: #ffc107;
+  }
+
+  /* 卡片样式调整 */
+  .card {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  .card-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    height: 48px;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-text {
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+
+  /* 按钮样式调整 */
+  .movie-actions {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #eee;
+  }
+
+  .movie-actions button {
+    flex: 1;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  /* 添加电影按钮样式 */
+  .add-movie-btn {
+    min-height: 250px;
+    transition: all 0.3s ease;
+    background-color: #f8f9fa;
+  }
+
+  .add-movie-btn:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd !important;
+  }
+
+  .add-movie-btn i {
+    transition: all 0.3s ease;
+  }
+
+  .add-movie-btn:hover i {
+    color: #495057 !important;
+  }
+
+  /* 状态徽章样式 */
+  .badge {
+    font-size: 0.7rem;
+    font-weight: normal;
+    padding: 0.25em 0.4em;
+  }
+
+  /* 响应式调整 - 只保留针对小屏幕的特殊设置 */
+  @media (max-width: 768px) {
+    .container-fluid {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    #movies-container>div {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+  }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // 表单提交处理
+    document.getElementById('addMovieForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+
+      fetch("{{ url_for('movies.add_movie') }}", {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-CSRFToken': '{{ csrf_token() }}'
+        }
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            location.reload();
+          } else {
+            alert(data.message || '添加失败');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('发生错误，请重试');
+        });
+    });
+
+    // 添加编辑电影表单提交事件处理
+    document.getElementById('editMovieForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const movieId = document.getElementById('editMovieId').value;
+      const formData = new FormData(this);
+
+      fetch(`{{ url_for('movies.update_movie', movie_id=0) }}`.replace('0', movieId), {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-CSRFToken': '{{ csrf_token() }}'
+        }
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editMovieModal'));
+            modal.hide();
+            loadMovies(); // 重新加载电影列表
+          } else {
+            alert(data.message || '修改失败');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('发生错误，请重试');
+        });
+    });
+    // 加载现有电影
+    loadMovies();
+
+    // 星级评分功能
+    document.querySelectorAll('.star').forEach(star => {
+      star.addEventListener('click', function () {
+        const value = this.getAttribute('data-value');
+        document.getElementById('ratingValue').value = value;
+
+        // 更新星级显示
+        document.querySelectorAll('.star').forEach(s => {
+          if (s.getAttribute('data-value') <= value) {
+            s.classList.add('active');
+            s.innerHTML = '<i class="bi bi-star-fill"></i>';
+          } else {
+            s.classList.remove('active');
+            s.innerHTML = '<i class="bi bi-star"></i>';
+          }
+        });
+      });
+    });
+
+    // 保存评分按钮点击事件（修改后）
+    document.getElementById('saveStatusBtn').addEventListener('click', function () {
+      const movieId = document.getElementById('movieId').value;
+      const rating = document.getElementById('ratingValue').value;
+      const comment = document.getElementById('comment').value;
+
+      fetch(`{{ url_for('movies.update_movie_status', movie_id=0) }}`.replace('0', movieId), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({
+          rating: rating,
+          comment: comment,
+        })
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('updateStatusModal'));
+            modal.hide();
+            loadMovies();
+          } else {
+            alert(data.message || '更新失败');
+          }
+        });
+    });
+
+    // 保存笔记按钮点击事件（修改原有的事件处理）
+    document.getElementById('saveNotesBtn').addEventListener('click', function () {
+      const movieId = document.getElementById('notesMovieId').value;
+      const notes = document.getElementById('movieNotes').value;
+
+      // 发送POST请求保存笔记
+      fetch(`/save_movie_note/${movieId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token() }}'  // 添加CSRF令牌验证
+        },
+        body: JSON.stringify({ note: notes })
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('笔记已保存');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('notesModal'));
+            modal.hide();
+          } else {
+            alert('保存失败: ' + data.message);
+          }
+        })
+        .catch(error => {
+          console.error('保存笔记出错:', error);
+          alert('保存笔记时发生错误');
+        });
+    });
+
+    // 修改加载电影列表函数中的卡片显示部分
+    function loadMovies() {
+      fetch("{{ url_for('movies.get_movies') }}")
+        .then(response => response.json())
+        .then(data => {
+          const container = document.getElementById('movies-container');
+          container.innerHTML = '';
+
+          data.movies.forEach(movie => {
+            const movieCard = `
+<div class="col-md-3 mb-4">
+  <div class="card h-100">
+    <!-- 添加三点菜单 -->
+<div class="position-absolute top-0 end-0 m-2">
+  <div class="dropdown">
+<button class="btn btn-sm btn-light rounded-circle p-1 shadow-sm"
+        type="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+        style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+               opacity: 0.2; /* 半透明，能看到轮廓 */
+               transition: opacity 0.3s ease;
+               position: relative;
+               z-index: 11;
+              ">
+  <i class="bi bi-three-dots" style="font-size: 14px;"></i>
+</button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-lg" style="min-width: 120px;" aria-labelledby="dropdownMenuButton1">
+      <li><a class="dropdown-item edit-movie-btn" href="#" data-movie-id="${movie.id}">修改电影信息</a></li>
+      <li><a class="dropdown-item delete-movie-btn" href="#" data-movie-id="${movie.id}" data-movie-title="${movie.title}">删除该电影</a></li>
+    </ul>
+  </div>
+</div>
+
+    <img src="{{ url_for('static', filename='images/movie_covers/') }}${movie.front_cover}" 
+         class="card-img-top" alt="${movie.title}" style="object-fit: cover;">
+    <div class="card-body">
+<h5 class="card-title">《${movie.title.split('/')[0]}》</h5>
+      <p class="card-text">导演: ${movie.director}</p>
+<!-- 在电影卡片的评分显示部分添加收藏按钮 -->
+<!-- 原评分显示部分 -->
+<p class="card-text"><small class="text-muted">
+  观影时间: ${new Date(movie.start_time).toLocaleDateString()}
+  <!-- 评分显示 -->
+  ${movie.rating ? `
+    <span class="rating-display" style="margin-left: 8px; display: inline-flex; align-items: center;">
+      ${Array(5).fill(0).map((_, i) =>
+              i < movie.rating ? '<i class="bi bi-star-fill" style="color: #ffc107; font-size: 0.85rem;"></i>' :
+                '<i class="bi bi-star" style="color: #ffc107; font-size: 0.85rem;"></i>'
+            ).join('')}
+    </span>
+  ` : ''}
+
+  <!-- 新增：收藏按钮（小红心） -->
+  <span class="favorite-btn" style="margin-left: 8px; cursor: pointer;" data-movie-id="${movie.id}">
+    <!-- 根据is_favorite显示实心/空心红心 -->
+    ${movie.is_favorite ?
+                '<i class="bi bi-heart-fill" style="color: #dc3545; font-size: 0.85rem;"></i>' :
+                '<i class="bi bi-heart" style="color: #dc3545; font-size: 0.85rem;"></i>'
+              }
+  </span>
+</small></p>
+      <!-- 修改后 -->
+      <!-- 操作按钮（移至卡片内部底部） -->
+<div class="movie-actions">
+<!-- 修改后 -->
+<button type="button" class="btn btn-sm btn-outline-primary update-status-btn"
+        data-movie-id="${movie.id}" 
+        data-rating="${movie.rating || ''}"
+        data-comment="${movie.comment || ''}">
+    评分评价
+</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary add-notes-btn"
+            data-movie-id="${movie.id}" 
+            data-movie-title="${movie.title}">
+        撰写观影体会
+    </button>
+</div>
+    </div>
+  </div>
+</div>
+`;
+            container.insertAdjacentHTML('beforeend', movieCard);
+          });
+
+          // 在列表末尾添加加号按钮（与电影卡片样式统一）
+          const addButtonHtml = `
+<div class="col-md-3 mb-4">
+  <div class="card h-100 add-movie-btn" data-bs-toggle="modal" data-bs-target="#addMovieModal" 
+       style="display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px dashed #dee2e6;">
+    <i class="bi bi-plus-lg" style="font-size: 3rem; color: #6c757d;"></i>
+  </div>
+</div>
+`;
+          container.insertAdjacentHTML('beforeend', addButtonHtml);
+
+          // 修改电影信息按钮点击事件
+          document.querySelectorAll('.edit-movie-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              const movieId = this.getAttribute('data-movie-id');
+              // 这里通过 fetch 或者直接从页面数据里拿电影当前信息，示例用 fetch （如果有 get_movies 接口可以复用 ）
+              fetch(`{{ url_for('movies.get_movies') }}`)
+                .then(response => response.json())
+                .then(data => {
+                  const movie = data.movies.find(item => item.id == movieId);
+                  if (movie) {
+                    const modal = new bootstrap.Modal(document.getElementById('editMovieModal'));
+                    document.getElementById('editMovieId').value = movieId;
+                    document.getElementById('editdirector').value = movie.director;
+                    document.getElementById('editStartTime').value = new Date(movie.start_time).toISOString().split('T')[0];
+                    modal.show();
+                  }
+                });
+            });
+          });
+
+          // 删除电影按钮点击事件（修改URL和添加CSRF令牌）
+          document.querySelectorAll('.delete-movie-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              const movieId = this.getAttribute('data-movie-id');
+              const movieTitle = this.getAttribute('data-movie-title');
+              if (confirm(`确定要删除《${movieTitle}》吗？此操作不可撤销！`)) {
+                // 修正URL路径（去掉多余的/movies），并添加CSRF令牌
+                fetch(`/delete_movie/${movieId}`, {
+                  method: 'DELETE',
+                  headers: {
+                    'X-CSRFToken': '{{ csrf_token() }}',
+                    'Content-Type': 'application/json'  // 添加内容类型
+                  }
+                })
+                  .then(response => response.json())
+                  .then(data => {
+                    if (data.success) {
+                      loadMovies();
+                    } else {
+                      alert(data.message || '删除失败');
+                    }
+                  })
+                  .catch(error => {
+                    console.error('删除电影出错:', error);
+                    alert('删除电影时发生错误');
+                  });
+              }
+            });
+          });
+
+          // 为修改状态按钮添加事件监听（加载已有评分和评论）
+          document.querySelectorAll('.update-status-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+              const movieId = this.getAttribute('data-movie-id');
+              const savedRating = this.getAttribute('data-rating');
+              const savedComment = this.getAttribute('data-comment');
+
+              // 填充基础数据
+              document.getElementById('movieId').value = movieId;
+
+              // 加载已保存的评分
+              if (savedRating) {
+                document.getElementById('ratingValue').value = savedRating;
+                document.querySelectorAll('.star').forEach(star => {
+                  if (star.getAttribute('data-value') <= savedRating) {
+                    star.classList.add('active');
+                    star.innerHTML = '<i class="bi bi-star-fill"></i>';
+                  } else {
+                    star.classList.remove('active');
+                    star.innerHTML = '<i class="bi bi-star"></i>';
+                  }
+                });
+              }
+
+              // 加载已保存的评论
+              if (savedComment) {
+                document.getElementById('comment').value = savedComment;
+              }
+
+              // 显示模态框
+              const modal = new bootstrap.Modal(document.getElementById('updateStatusModal'));
+              modal.show();
+            });
+          });
+
+          // 为添加笔记按钮添加事件监听（整合加载已有笔记功能）
+          document.querySelectorAll('.add-notes-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+              const movieId = this.getAttribute('data-movie-id');
+              const movieTitle = this.getAttribute('data-movie-title');
+
+              // 设置模态框标题和电影ID
+              document.getElementById('notesMovieId').value = movieId;
+              document.getElementById('notesModalLabel').textContent = `《${movieTitle}》的观影体会`;
+
+              // 清空现有文本框（避免残留其他电影的笔记）
+              document.getElementById('movieNotes').value = '';
+
+              // 加载该电影已有的笔记
+              fetch(`/get_movie_note/${movieId}`, {
+                headers: {
+                  'X-CSRFToken': '{{ csrf_token() }}'  // 添加CSRF令牌
+                }
+              })
+                .then(response => {
+                  if (!response.ok) {
+                    throw new Error('获取笔记失败');
+                  }
+                  return response.json();
+                })
+                .then(data => {
+                  if (data.success && data.note) {
+                    // 填充已有笔记到文本框
+                    document.getElementById('movieNotes').value = data.note;
+                  }
+                })
+                .catch(error => {
+                  console.log('加载笔记时出错:', error);
+                  // 即使获取失败也继续显示模态框（不影响用户添加新笔记）
+                })
+                .finally(() => {
+                  // 无论是否获取成功，都显示模态框
+                  const modal = new bootstrap.Modal(document.getElementById('notesModal'));
+                  modal.show();
+                });
+            });
+          });
+
+          // 在loadMovies()函数中，所有按钮事件绑定的最后添加
+          // 收藏按钮点击事件
+          document.querySelectorAll('.favorite-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+              const movieId = this.getAttribute('data-movie-id');
+              const isFavorite = this.querySelector('i').classList.contains('bi-heart-fill'); // 当前是否已收藏
+
+              // 发送请求切换收藏状态
+              fetch(`/toggle_movie_favorite/${movieId}`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRFToken': '{{ csrf_token() }}'
+                }
+              })
+                .then(response => response.json())
+                .then(data => {
+                  if (data.success) {
+                    // 更新UI：切换红心状态
+                    if (isFavorite) {
+                      this.innerHTML = '<i class="bi bi-heart" style="color: #dc3545; font-size: 0.85rem;"></i>';
+                    } else {
+                      this.innerHTML = '<i class="bi bi-heart-fill" style="color: #dc3545; font-size: 0.85rem;"></i>';
+                    }
+                  } else {
+                    alert(data.message || '收藏操作失败');
+                  }
+                })
+                .catch(error => {
+                  console.error('收藏操作出错:', error);
+                  alert('操作时发生错误，请重试');
+                });
+            });
+          });
+        });
+    }
+  });
+</script>
+{% endblock %}

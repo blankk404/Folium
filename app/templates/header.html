@@ -1,0 +1,44 @@
+<!-- 只保留导航栏部分，去掉完整的HTML结构 -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <i class="bi bi-book"></i>
+      <img src="{{ url_for('static', filename='images/folium.png') }}" alt="Folium Logo"
+        style="max-height: 50px; width: auto;">
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link {% if active_page == 'books' %}active fw-bold{% endif %}"
+            href="{{url_for('books')}}">书籍</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if active_page == 'movies' %}active fw-bold{% endif %}"
+            href="{{url_for('movies')}}">电影</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if active_page == 'stat' %}active fw-bold{% endif %}" href="{{url_for('stat')}}">统计</a>
+        </li>
+      </ul>
+      <div class="d-flex">
+        <div class="dropdown">
+          <button class="btn btn-outline-primary dropdown-toggle" type="button" id="userDropdown"
+            data-bs-toggle="dropdown">
+            {{ session.get('username', '用户') }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li><a class="dropdown-item" href="{{url_for('auth.profile')}}">个人中心</a></li>
+            <li><a class="dropdown-item" href="#">我的收藏</a></li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li><a class="dropdown-item" href="{{url_for('auth.logout')}}">退出登录</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

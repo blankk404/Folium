@@ -1,0 +1,240 @@
+<style>
+  * {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  /* 针对所有浏览器 */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: white;
+    /* 文字颜色 */
+    -webkit-box-shadow: 0 0 0px 1000px transparent inset;
+    /* 背景透明 */
+    transition: background-color 5000s ease-in-out 0s;
+    /* 延迟重置 */
+  }
+
+  /* 普通状态样式 */
+  input {
+    background: transparent !important;
+    color: white !important;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url("{{ url_for('static', filename='images/bookshelf.jpeg') }}");
+    background-size: cover;
+    background-position: center;
+  }
+
+  .wrapper {
+    position: relative;
+    width: 400px;
+    height: 650px;
+    /* 关键修改：使用半透明背景（带透明度） */
+    background: rgb(255, 255, 255, 0.1);
+    /* 最后一位0.3控制透明度 */
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 关键修改：增强磨砂效果 */
+    backdrop-filter: blur(5px);
+    /* 可选：增加边缘光泽感 */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .wrapper:hover {
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.5);
+    background: rgb(255, 255, 255, 0.1);
+  }
+
+  .wrapper h1 {
+    font-size: 2em;
+    color: #fff;
+    text-align: center;
+  }
+
+  .wrapper .input-box {
+    position: relative;
+    width: 310px;
+    margin: 30px 0;
+    border-bottom: 2px solid #fff;
+  }
+
+  .wrapper .input-box input {
+    width: 100%;
+    height: 50px;
+    background: transparent;
+    outline: none;
+    border: none;
+    font-size: 1em;
+    color: #fff;
+    padding: 0 40px 0 5px;
+  }
+
+  .wrapper .input-box label {
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    transform: translateY(-50%);
+    font-size: 1em;
+    color: #fff;
+    pointer-events: none;
+    transition: 0.5s;
+  }
+
+  .wrapper .input-box input:focus~label,
+  .wrapper .input-box input:valid~label {
+    top: -5px;
+  }
+
+  .wrapper .input-box .icon {
+    position: absolute;
+    right: 8px;
+    color: #fff;
+    font-size: 1.2em;
+    line-height: 57px;
+  }
+
+  .wrapper .row {
+    margin: -15px 0 15px;
+    font-size: 0.9em;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .wrapper .row label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .wrapper .row a {
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .wrapper .options a:hover {
+    text-decoration: underline;
+  }
+
+  .wrapper .btn {
+    width: 100%;
+    height: 40px;
+    background: #fff;
+    outline: none;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 500;
+    color: #000;
+    margin-top: 10px;
+  }
+
+  .btn:hover {
+    background: #ffffea;
+  }
+
+  .wrapper .signup-link {
+    font-size: 0.9em;
+    color: #fff;
+    text-align: center;
+    margin: 25px 0 10px;
+  }
+
+  .wrapper .signup-link a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .wrapper .signup-link a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 360px) {
+    .wrapper {
+      width: 100%;
+      height: 100vh;
+      border: none;
+      border-radius: 0px;
+    }
+
+    .wrapper .input-box {
+      width: 290px;
+    }
+
+    #img {
+      z-index: -90;
+    }
+  }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+</head>
+
+<body>
+  {% extends 'base.html' %}
+  {# 登录页面隐藏导航栏 #}
+  {% set hide_header = true %}
+
+  {% block content %}
+  <div class="wrapper">
+    <form method="POST" autocomplete="off" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h1>注册</h1>
+      <div class="input-box">
+        <i class="fas fa-user icon"></i>
+        <input id="username" type="username" name="username" autocomplete="off" required />
+        <label>用户名</label>
+      </div>
+      <div class="input-box">
+        <i class="fas fa-envelope icon"></i>
+        <input id="email" type="email" name="email" autocomplete="off" required />
+        <label>邮箱</label>
+      </div>
+      <div class="input-box">
+        <i class="fas fa-lock icon"></i>
+        <input id="password" type="password" name="password" autocomplete="new-password" required />
+        <label>密码</label>
+      </div>
+      <div class="input-box">
+        <i class="fas fa-lock icon"></i>
+        <input id="confirm_password" type="password" name="confirm_password" autocomplete="off" required />
+        <label>确认密码</label>
+      </div>
+
+      <button type="submit" class="btn">注册</button>
+
+      <div class="signup-link">
+        <p>已有账号? <a href="{{ url_for('auth.login') }}">立即登录.</a></p>
+      </div>
+    </form>
+  </div>
+
+  {% if redirect_url %}
+  <script>
+    // 延迟跳转
+    setTimeout(function () {
+      window.location.href = "{{ redirect_url }}";
+    }, {{ redirect_delay * 1000 }});
+  </script>
+  {% endif %}
+  {% endblock %}
+</body>
+
+</html>
+<script>
+
+</script>

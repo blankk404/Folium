@@ -1,0 +1,258 @@
+{% extends "index.html" %}
+
+{% block content %}
+<style>
+  /* 现代玻璃拟态风格 */
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+  }
+
+  /* 主布局结构 */
+  .stats-page {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  @media (min-width: 992px) {
+    .stats-page {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* 统计卡片动画 */
+  .stat-card {
+    transition: all 0.3s ease;
+    transform: translateY(0);
+  }
+
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  /* 图表容器 */
+  .chart-wrapper {
+    position: relative;
+    height: 400px;
+    margin: 20px 0;
+  }
+
+  /* AI助手交互区 */
+  .ai-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .ai-response {
+    background: rgba(245, 245, 245, 0.7);
+    border-radius: 12px;
+    padding: 16px;
+    flex-grow: 1;
+    overflow-y: auto;
+    max-height: 300px;
+  }
+
+  /* 加载动画 */
+  @keyframes pulse {
+
+    0%,
+    100% {
+      opacity: 0.6;
+    }
+
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .loading-dots span {
+    animation: pulse 1.5s infinite ease-in-out;
+  }
+
+  .loading-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .loading-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+</style>
+
+<div class="stats-page">
+  <!-- 左侧统计区 -->
+  <section class="glass-panel" style="padding: 28px;">
+    <header style="text-align: center; margin-bottom: 24px;">
+      <h1 style="font-size: 2rem; font-weight: 600; color: #2d3748; margin: 0;">
+        阅读与观影统计
+      </h1>
+    </header>
+
+    <div class="chart-wrapper">
+      <canvas id="statsChart"></canvas>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 16px;">
+      <div class="stat-card glass-panel" style="padding: 20px; display: flex; align-items: center;">
+        <div
+          style="width: 48px; height: 48px; background: rgba(91, 90, 88, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 16px;">
+          <i class="bi bi-book" style="font-size: 1.5rem; color: #ab590b;"></i>
+        </div>
+        <div>
+          <p style="color: #64748b; margin: 0 0 4px 0; font-size: 0.9rem;">已完成书籍</p>
+          <p style="font-size: 2rem; font-weight: 700; margin: 0; color: #1e293b;">{{ completed_books }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card glass-panel" style="padding: 20px; display: flex; align-items: center;">
+        <div
+          style="width: 48px; height: 48px; background: rgba(84, 84, 84, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 16px;">
+          <i class="bi bi-film" style="font-size: 1.5rem; color: #030303;"></i>
+        </div>
+        <div>
+          <p style="color: #64748b; margin: 0 0 4px 0; font-size: 0.9rem;">电影总数</p>
+          <p style="font-size: 2rem; font-weight: 700; margin: 0; color: #1e293b;">{{ total_movies }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右侧AI助手 -->
+  <section class="glass-panel" style="padding: 28px; display: flex; flex-direction: column;">
+    <header style="display: flex; align-items: center; margin-bottom: 24px;">
+      <div
+        style="width: 48px; height: 48px; background: rgba(138, 139, 149, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 16px;">
+        <i class="bi bi-robot" style="font-size: 1.5rem; color: #030303;"></i>
+      </div>
+      <div>
+        <h2 style="font-size: 1.5rem; font-weight: 600; color: #2d3748; margin: 0 0 4px 0;">AI推荐助手</h2>
+        <p style="color: #64748b; margin: 0; font-size: 0.95rem;">输入关键词获取个性化推荐</p>
+      </div>
+    </header>
+
+    <div class="ai-panel">
+      <textarea id="ai-question"
+        style="width: 100%; padding: 16px; border-radius: 12px; border: 1px solid rgba(203, 213, 225, 0.5); background: rgba(255, 255, 255, 0.7); margin-bottom: 16px; min-height: 120px; resize: none;"
+        placeholder="例如：推荐几本东野圭吾的悬疑小说..."></textarea>
+
+      <button id="ai-submit"
+        style="align-self: flex-end; background: #030303; color: white; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+        发送提问
+      </button>
+
+      <div class="ai-response" id="ai-answer" style="margin-top: 24px;">
+        <p style="color: #94a3b8; font-style: italic; text-align: center; margin: 40px 0;">点击按钮获取AI推荐...</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // 图表初始化
+  document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('statsChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['已完成书籍', '电影总数'],
+        datasets: [{
+          data: [{{ completed_books }}, {{ total_movies }}],
+      backgroundColor: ['#ab590b', '#030303'],
+      borderWidth: 0,
+      cutout: '70%'
+    }]
+      },
+    options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          padding: 20,
+          font: {
+            size: 14
+          }
+        }
+      },
+      tooltip: {
+        callbacks: {
+          label: function (context) {
+            return `${context.label}: ${context.raw}`;
+          }
+        }
+      }
+    },
+    animation: {
+      animateScale: true,
+      animateRotate: true
+    }
+  }
+    });
+
+  // AI交互
+  const submitBtn = document.getElementById('ai-submit');
+  submitBtn.addEventListener('click', async function () {
+    const question = document.getElementById('ai-question').value.trim();
+    if (!question) return;
+
+    const answerEl = document.getElementById('ai-answer');
+    answerEl.innerHTML = `
+        <div style="text-align: center; padding: 20px 0;">
+          <div class="loading-dots" style="display: inline-flex; gap: 8px;">
+            <span style="width: 12px; height: 12px; background: #6366f1; border-radius: 50%; display: inline-block;"></span>
+            <span style="width: 12px; height: 12px; background: #6366f1; border-radius: 50%; display: inline-block;"></span>
+            <span style="width: 12px; height: 12px; background: #6366f1; border-radius: 50%; display: inline-block;"></span>
+          </div>
+          <p style="color: #64748b; margin-top: 12px;">AI正在思考...</p>
+        </div>
+      `;
+
+    try {
+      const response = await fetch('/ai/doubao', {  // 路径改为 /ai/doubao
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: question })
+      });
+      const result = await response.json();
+
+      answerEl.innerHTML = `
+          <div style="color: #334155;">
+            <p style="font-weight: 500; margin-bottom: 12px;">📚 推荐结果：</p>
+            <div style="line-height: 1.6;">${result.answer.replace(/\n/g, '<br>')}</div>
+          </div>
+        `;
+    } catch (error) {
+      // 尝试解析后端返回的错误详情
+      try {
+        const errorData = await response.json();  // 获取后端返回的错误信息
+        answerEl.innerHTML = `
+      <div style="color: #ef4444; padding: 16px;">
+        <p>❌ 错误详情：${errorData.answer}</p>  <!-- 显示后端返回的具体错误 -->
+      </div>
+    `;
+      } catch (e) {
+        // 若解析失败，再显示通用提示
+        answerEl.innerHTML = `
+      <div style="text-align: center; color: #ef4444; padding: 20px 0;">
+        <i class="bi bi-exclamation-circle" style="font-size: 2rem;"></i>
+        <p style="margin-top: 8px;">网络请求失败，请检查连接</p>
+      </div>
+    `;
+      }
+    }
+  });
+  });
+</script>
+{% endblock %}

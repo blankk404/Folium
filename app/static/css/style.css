@@ -1,0 +1,209 @@
+/* 自定义变量 */
+:root {
+  --primary-color: #1a1a1a;
+  --primary-dark: #000000;
+  --primary-light: #FFADAD;
+  --secondary-color: #4ECDC4;
+  --dark-color: #292F36;
+  --light-color: #F7F7F7;
+  --gray-color: #6c757d;
+  --success-color: #4BB543;
+  --warning-color: #FFC107;
+  --danger-color: #dc3545;
+}
+
+/* 覆盖Bootstrap主题色 */
+.text-primary {
+  color: var(--primary-color) !important;
+}
+
+.bg-primary {
+  background-color: var(--primary-color) !important;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--primary-dark) !important;
+  border-color: var(--primary-dark) !important;
+}
+
+.btn-outline-primary {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+}
+
+
+/* 链接样式 */
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+a:hover {
+  color: var(--primary-dark);
+}
+
+/* 导航栏样式 */
+.navbar {
+  padding: 15px 0;
+}
+
+.navbar-brand {
+  font-weight: 700;
+}
+
+.nav-link {
+  font-weight: 500;
+  padding: 0.5rem 1rem !important;
+}
+
+.dropdown-item:active {
+  background-color: var(--primary-color);
+}
+
+/* 完全移除下拉菜单按钮的焦点状态样式 */
+.btn-outline-primary:focus,
+.btn-outline-primary:active,
+.btn-outline-primary.dropdown-toggle:focus,
+.btn-outline-primary.dropdown-toggle:active,
+.btn-outline-primary.dropdown-toggle.show {
+  background-color: var(--primary-color) !important;
+  color: white !important;
+  border-color: var(--primary-color) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Flash 消息容器样式 - 关键修改 */
+.flash-container {
+  position: fixed;
+  top: 80px;
+  /* 调整到导航栏下方但确保可见 */
+  right: 20px;
+  z-index: 99999;
+  /* 大幅提高层级，确保在所有元素之上 */
+  max-width: 300px;
+}
+
+/* 基础消息样式 */
+.flash-message {
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  color: white;
+  opacity: 0;
+  transform: translateX(100%);
+  animation: slideIn 0.5s forwards, fadeOut 0.5s 4.5s forwards;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+
+  /* 确保消息不会被截断 */
+  overflow: hidden;
+  word-wrap: break-word;
+}
+
+/* 不同消息类型的颜色 */
+.flash-success {
+  background: #28a745;
+}
+
+.flash-danger {
+  background: #dc3545;
+}
+
+.flash-info {
+  background: #17a2b8;
+}
+
+/* 动画定义 */
+@keyframes slideIn {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* 添加关闭按钮样式 */
+.flash-close {
+  float: right;
+  cursor: pointer;
+  font-size: 1.5em;
+  line-height: 1;
+  margin-left: 10px;
+}
+
+/* 调整动画时间 */
+.flash-message[data-autohide="true"] {
+  animation: slideIn 0.5s forwards, fadeOut 0.5s 2.5s forwards;
+}
+
+.nav-link.active {
+  font-weight: bold;
+  position: relative;
+}
+
+.nav-link.active:after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--primary-color);
+}
+
+
+/* 确保placeholder文字可见 */
+.form-control::placeholder {
+  color: #6c757d !important;
+  /* Bootstrap默认的灰色 */
+  opacity: 1 !important;
+  /* 确保不透明 */
+}
+
+/* 如果是深色模式需要调整 */
+.dark-mode .form-control::placeholder {
+  color: #adb5bd !important;
+}
+
+.card-img-top {
+  /* 3:4 比例，即 height / width = 4/3 ，所以 aspect-ratio 设置为 3/4  */
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  width: 100%;
+  /* 让图片充满容器宽度 */
+  height: auto;
+  /* 高度自动，由比例和宽度决定 */
+
+}
+
+/* 在style.css中添加或修改 */
+.add-book-btn {
+  height: 100%;
+  /* 与书籍卡片高度一致 */
+}
+
+/* 确保卡片容器高度统一 */
+.card.h-100 {
+  height: 100% !important;
+}
